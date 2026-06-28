@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroRelax | Neuroanatomofisiologia dos Hormônios</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #38bdf8;
+      --card-bg: rgba(30, 41, 59, 0.85);
+      --text: #f8fafc;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      /* GIF de fundo aplicado (cobre toda a tela) + fallback gradiente escuro */
+      background-image: url('https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExNTAwbjlqcTJkNnJ4aDVkMnNramppYWhuNTd4NzNub2x1bmlhNjhyMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/PPvY7HQkmuyGfgmFUa/giphy.gif'), radial-gradient(circle at top, #334155 0%, #0f172a 65%, #020617 100%);
+      background-size: cover, cover;
+      background-position: center center, center top;
+      background-repeat: no-repeat, no-repeat;
+      background-attachment: fixed, fixed;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      position: relative;
+    }
+
+    /* leve overlay escuro para melhorar leitura do conteúdo sobre o GIF */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,23,0.55);
+      pointer-events: none;
+      z-index: 0;
+      backdrop-filter: blur(4px);
+    }
+
+    /* TELA DE CARREGAMENTO INICIAL (PRELOADER) */
+    #preloader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background: radial-gradient(circle at center, #2a4b8d 0%, #07142d 70%); /* Fundo azul marinho brilhante para o carregamento */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #preloader img {
+      /* NOVO GIF DE CARREGAMENTO APLICADO */
+      width: 250px;
+      height: auto;
+    }
+
+    .preloader-spinner {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      border: 8px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    #preloader p {
+      color: #ffffff;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 20px;
+      letter-spacing: 1px;
+      animation: piscar 1.5s infinite;
+    }
+
+    @keyframes piscar {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    header {
+      text-align: center;
+      padding: 4rem 1rem 2rem;
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.5));
+    }
+
+    h1 {
+      font-size: 3.4rem; /* maior para melhor visibilidade */
+      margin: 0;
+      color: #a7f3ff; /* tom mais claro do accent */
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-shadow: 0 6px 20px rgba(0,0,0,0.7);
+      background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border-radius: 10px;
+      backdrop-filter: blur(6px);
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      margin-top: 0.6rem;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Grid dos 5 Mensageiros Químicos */
+    .hormone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: var(--accent);
+      font-size: 1.7rem;
+      border-bottom: 2px solid rgba(56, 189, 248, 0.15);
+      padding-bottom: 0.5rem;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      padding: 0.3rem 0.7rem;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .anatomy-box {
+      margin-top: 1rem;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 0.85rem 1.1rem;
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+    }
+
+    /* Seção de Mapeamento com Botões em formato de Capa */
+    .visual-section {
+      background: rgba(15, 23, 42, 0.85);
+      padding: 2.5rem;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    }
+
+    .visual-section h2 {
+      text-align: center;
+      color: #ffffff;
+      margin-top: 0;
+      font-size: 1.8rem;
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    /* Estilização dos Botões em formato de Capa/Card */
+    .btn-capa {
+      display: block;
+      text-decoration: none;
+      background: #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(56, 189, 248, 0.1);
+      text-align: center;
+      padding-bottom: 1.25rem;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-capa:hover {
+      transform: scale(1.03);
+      border-color: var(--accent);
+      box-shadow: 0 12px 24px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-capa img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      transition: filter 0.3s ease;
+    }
+
+    .btn-capa:hover img {
+      filter: brightness(1.1);
+    }
+
+    .btn-capa span {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #ffffff;
+      margin: 1rem 0.5rem 0.25rem;
+    }
+
+    .btn-capa .action-text {
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Tela de carregamento de redirecionamento */
+    #loadingScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #loadingScreen.show {
+      display: flex;
+      animation: fadeInLoading 0.3s ease forwards;
+    }
+
+    @keyframes fadeInLoading {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    #loadingScreen img {
+      width: 200px;
+      height: auto;
+    }
+
+    footer {
+      text-align: center;
+      padding: 3rem 1rem;
+      background: rgba(15, 23, 42, 0.95);
+      font-size: 0.95rem;
+      color: #94a3b8;
+      margin-top: 5rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ELEMENTO VISUAL DO CARREGAMENTO (PRELOADER) -->
+  <div id="preloader">
+    <div class="preloader-spinner" aria-hidden="true"></div>
+    <!-- GIF DE CARREGAMENTO INICIAL -->
+    <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMXY0Y2NmbzZ4aG14cDFpbGdmZDlhdDAwZGloMXRvMzM1bGR3YmxkNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xrZuNcEAmTb6U/giphy.gif" alt="Carregando" loading="lazy">
+    <p>MAPEANDO CRONOBIOLOGIA...</p>
+  </div>
+
+  <!-- TELA DE CARREGAMENTO PARA REDIRECIONAMENTO -->
+  <div id="loadingScreen">
+    <!-- GIF DE TRANSIÇÃO PARA REDIRECIONAMENTO -->
+    <img loading="lazy" src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExenJxbmYzeHlmZmI2NHRvaG02MjgwdXhva2dicWkwYWF6NzVmdTdmdiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/z8rEcJ6I0hiUM/giphy.gif" alt="Processando Cérebro">
+  </div>
+
+  <script>
+    window.addEventListener('load', function() {
+      var preloader = document.getElementById('preloader');
+      if (preloader) {
+        preloader.style.opacity = '0';
+        preloader.style.visibility = 'hidden';
+        preloader.style.pointerEvents = 'none';
+        setTimeout(function() {
+          if (preloader.parentNode) {
+            preloader.parentNode.removeChild(preloader);
+          }
+        }, 500);
+      }
+    });
+  </script>
+
+  <header>
+    <h1>NeuroRelax: O Teatro Químico do Cérebro</h1>
+    <p class="subtitle">Neuroanatomofisiologia e o impacto dos hormônios na psicologia humana</p>
+  </header>
+
+  <main>
+    <!-- Seção Teórica dos Hormônios -->
+    <section class="hormone-grid">
+      
+      <!-- CORTISOL -->
+      <div class="card">
+        <span class="tag">Sobrevivência e Alerta</span>
+        <h2>Cortisol</h2>
+        <p>Hormônio vital para a resposta ao estresse. Ele mobiliza as reservas de energia celular, eleva a pressão arterial e modula o sistema imunológico para lidar com ameaças reais ou percebidas.</p>
+        <div class="anatomy-box">
+          <strong>Fisiologia do SNC:</strong> Regulado pelo <strong>Eixo HPA</strong> (Hipotálamo-Pituitária-Adrenal). Níveis cronicamente altos danificam os receptores de glicocorticoides no <strong>Hipocampo</strong>, afetando a plasticidade sináptica e a memória.
+        </div>
+      </div>
+
+      <!-- DOPAMINA -->
+      <div class="card">
+        <span class="tag">Motivação e Reforço</span>
+        <h2>Dopamina</h2>
+        <p>Indispensável para o aprendizado baseado em recompensas. Ela direciona o foco, gera o impulso de busca por objetivos e fixa padrões comportamentais de satisfação.</p>
+        <div class="anatomy-box">
+          <strong>Fisiologia do SNC:</strong> Gerada na Área Tegmentar Ventral (ATV). Sua projeção mesolímbica até o <strong>Núcleo Accumbens</strong> estabelece o núcleo anatômico da via do prazer e da motivação psicológica.
+        </div>
+      </div>
+
+      <!-- MELATONINA -->
+      <div class="card">
+        <span class="tag">Ciclo Circadiano</span>
+        <h2>Melatonina</h2>
+        <p>O hormônio do tempo biológico. Sincroniza o relógio interno do organismo com as fases de luz e escuridão do ambiente externo, organizando o repouso celular.</p>
+        <div class="anatomy-box">
+          <strong>Fisiologia do SNC:</strong> Secretada pela <strong>Glândula Pineal</strong>. Sua síntese é ditada pelo Núcleo Supraquiasmático do <strong>Hipotálamo</strong>, que atua como o principal marca-passo anatômico do corpo humano.
+        </div>
+      </div>
+
+      <!-- SEROTONINA -->
+      <div class="card">
+        <span class="tag">Regulação e Estabilidade</span>
+        <h2>Serotonina</h2>
+        <p>Atua como um potente estabilizador do humor e das funções viscerais. Regula desde o limiar de percepção da dor e saciedade alimentar até os níveis basais de ansiedade.</p>
+        <div class="anatomy-box">
+          <strong>Fisiologia do SNC:</strong> Seus axônios centrais têm origem nos <strong>Núcleos da Rafe</strong> no tronco encefálico. Daqui, ramificam-se massivamente em direção ao <strong>Córtex Pré-frontal</strong>, modulando as respostas emocionais.
+        </div>
+      </div>
+
+      <!-- OCITOCINA -->
+      <div class="card">
+        <span class="tag">Conexão Afetiva</span>
+        <h2>Ocitocina</h2>
+        <p>Facilitadora das interações sociais complexas. Reduz as barreiras de desconfiança interpessoal, promove comportamentos de proteção mútua e estimula laços de empatia.</p>
+        <div class="anatomy-box">
+          <strong>Fisiologia do SNC:</strong> Produzida nos núcleos do <strong>Hipotálamo</strong> e armazenada na Neuro-hipófise. Atua de forma direta inibindo a hiperatividade da <strong>Amígdala</strong>, mitigando o medo social e o estresse.
+        </div>
+      </div>
+
+      <!-- ADRENALINA -->
+      <div class="card">
+        <span class="tag">Luta ou Fuga</span>
+        <h2>Adrenalina</h2>
+        <p>Hormônio da emergência e da mobilização energética. Amplifica a vigilância, dilata as vias respiratórias e aumenta o fluxo sanguíneo para os músculos diante de uma ameaça aguda.</p>
+        <div class="anatomy-box">
+          <strong>Fisiologia do SNC:</strong> Liberada pela <strong>Medula Adrenal</strong> em resposta à ativação do <strong>Sistema Nervoso Simpático</strong>, integrando o estímulo do <strong>Hipotálamo</strong> com a preparação corporal para ação imediata.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Galeria Interativa com Botões em Formato de Capa -->
+    <section class="visual-section">
+      <h2>Mapeamento e Vias Neuroquímicas Reais</h2>
+      <p style="text-align: center; color: #94a3b8; margin-bottom: 2rem;">Clique nos botões de capa abaixo para abrir os mapas anatômicos estruturais de cada sistema:</p>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <a href="https://drive.google.com/drive/folders/1vaTaMQll9z-rHvZluPGJK5sKLw5AGZXF" target="_blank" class="special-link" onclick="handleButtonClick(event)" style="display: inline-block; padding: 1rem 1.5rem; border-radius: 1rem; background: #0f172a; color: #fff; font-weight: 700; text-decoration: none;">
+          Aulas da Eletiva
+        </a>
+      </div>
+
+      <div class="image-grid">
+        
+        <!-- Botão de Capa 1: Eixo HPA -->
+        <a href="https://shutterstock.com" target="_blank" class="btn-capa" onclick="handleButtonClick(event)"> 
+          <img src="https://media.istockphoto.com/id/1300840910/vector/hypothalamic-pituitary-adrenal-axis.jpg?s=612x612&w=0&k=20&c=1g5J6V8Z2X3Fq7z5G9Q4K6Y8F1J9E2L3H4N5O6P7Q8R=" alt="Eixo HPA">
+          <img class="btn-gif" src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExd2Zta2MwNzBtdnBzNHJrbGwzMGVtdzE0c203b2RxamJ2NDQweHFoNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l44QzsOLXxcrigdgI/giphy.gif" alt="GIF">
+          <span>Eixo HPA</span>
+          <span class="action-text">Clique para visualizar</span>
+        </a>
+        <!-- Botão de Capa 2: Via Mesolímbica -->
+        <a href="https://shutterstock.com" target="_blank" class="btn-capa" onclick="handleButtonClick(event)"> 
+          <img src="https://media.istockphoto.com/id/1300840910/vector/mesolimbic-dopamine-pathway.jpg?s=612x612&w=0&k=20&c=2g5J6V8Z2X3Fq7z5G9Q4K6Y8F1J9E2L3H4N5O6P7Q8R=" alt="Via Mesolímbica">
+          <img class="btn-gif" src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExd2Zta2MwNzBtdnBzNHJrbGwzMGVtdzE0c203b2RxamJ2NDQweHFoNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l44QzsOLXxcrigdgI/giphy.gif" alt="GIF">
+          <span>Via Mesolímbica</span>
+          <span class="action-text">Clique para visualizar</span>
+        </a>
+        <!-- Botão de Capa 3: Glândula Pineal -->
+        <a href="https://shutterstock.com" target="_blank" class="btn-capa" onclick="handleButtonClick(event)"> 
+          <img src="https://media.istockphoto.com/id/1300840910/vector/pineal-gland.jpg?s=612x612&w=0&k=20&c=3g5J6V8Z2X3Fq7z5G9Q4K6Y8F1J9E2L3H4N5O6P7Q8R=" alt="Glândula Pineal">
+          <img class="btn-gif" src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExd2Zta2MwNzBtdnBzNHJrbGwzMGVtdzE0c203b2RxamJ2NDQweHFoNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l44QzsOLXxcrigdgI/giphy.gif" alt="GIF">
+          <span>Glândula Pineal</span>
+          <span class="action-text">Clique para visualizar</span>
+        </a>
+        <!-- Botão de Capa 4: Núcleos da Rafe -->
+        <a href="https://shutterstock.com" target="_blank" class="btn-capa" onclick="handleButtonClick(event)"> 
+          <img src="https://media.istockphoto.com/id/1300840910/vector/raphe-nuclei.jpg?s=612x612&w=0&k=20&c=4g5J6V8Z2X3Fq7z5G9Q4K6Y8F1J9E2L3H4N5O6P7Q8R=" alt="Núcleos da Rafe">
+          <img class="btn-gif" src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExd2Zta2MwNzBtdnBzNHJrbGwzMGVtdzE0c203b2RxamJ2NDQweHFoNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l44QzsOLXxcrigdgI/giphy.gif" alt="GIF">
+          <span>Núcleos da Rafe</span>
+          <span class="action-text">Clique para visualizar</span>
+        </a>
+        <!-- Botão de Capa 5: Hipotálamo e Amígdala -->
+        <a href="https://shutterstock.com" target="_blank" class="btn-capa" onclick="handleButtonClick(event)"> 
+          <img src="https://media.istockphoto.com/id/1300840910/vector/hypothalamus-amygdala.jpg?s=612x612&w=0&k=20&c=5g5J6V8Z2X3Fq7z5G9Q4K6Y8F1J9E2L3H4N5O6P7Q8R=" alt="Hipotálamo e Amígdala">
+          <img class="btn-gif" src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExd2Zta2MwNzBtdnBzNHJrbGwzMGVtdzE0c203b2RxamJ2NDQweHFoNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l44QzsOLXxcrigdgI/giphy.gif" alt="GIF">
+          <span>Hipotálamo e Amígdala</span>
+          <span class="action-text">Clique para visualizar</span>
+        </a>
+        <!-- Botão de Capa 6: Tireoide -->
+        <a href="https://shutterstock.com" target="_blank" class="btn-capa" onclick="handleButtonClick(event)"> 
+          <img src="https://media.istockphoto.com/id/1300840910/vector/thyroid-gland.jpg?s=612x612&w=0&k=20&c=6g5J6V8Z2X3Fq7z5G9Q4K6Y8F1J9E2L3H4N5O6P7Q8R=" alt="Tireoide">
+          <img class="btn-gif" src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMTAzYWh3M29yMDEzdWIzNWh2OXhwNWVrbWZnMzBjYjNoMHJrYzgxdyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l44QzsOLXxcrigdgI/giphy.gif" alt="GIF">
+          <span>Tireoide</span>
+          <span class="action-text">Clique para visualizar</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>
+
+
+
+
+
